@@ -330,7 +330,7 @@ function poolPanel(st){
   var pool=poolGet(st),rm=rmGet(),need={};
   TLD.rooms.forEach(function(x){need[x.type]=(need[x.type]||0)+1});
   var usedAny={};st.nights.forEach(function(n){var u=usedOn(n);for(var k in u)usedAny[k]=usedAny[k]||u[k][0]});
-  var h='<div class="tladd"><select class="pl-t" aria-label="ประเภทห้อง">'+TYPES.map(function(t){return '<option>'+t+'</option>'}).join("")+'</select><input class="pl-n" type="text" inputmode="text" placeholder="เช่น 1201 1203 หรือ 1201-1205" autocomplete="off"><button type="button" class="btn sm pl-add" data-s="'+st.id+'">เพิ่ม</button></div><div class="tlerr pl-err" role="alert"></div><button type="button" class="btn ghost sm pl-clear" data-s="'+st.id+'">ล้างข้อมูลห้องของโรงแรมนี้ (Clear)</button>';
+  var h='<div class="tladd"><select class="pl-t" aria-label="ประเภทห้อง">'+TYPES.map(function(t){return '<option>'+t+'</option>'}).join("")+'</select><input class="pl-n" type="text" inputmode="text" placeholder="เช่น 1201 1203 หรือ 1201-1205" autocomplete="off"><button type="button" class="btn sm pl-add" data-s="'+st.id+'">เพิ่ม</button></div><div class="tlerr pl-err" role="alert"></div><button type="button" class="btn ghost sm pl-clear" data-s="'+st.id+'">ล้างข้อมูลห้องของโรงแรมนี้</button>';
   TYPES.forEach(function(t){
     var arr=pool[t]||[],nd=need[t]||0;if(!arr.length&&!nd)return;
     var free=arr.filter(function(n){return !usedAny[n]}).length,cls=arr.length<nd?"low":"";

@@ -40,7 +40,9 @@ var HOTELS=[
 function stars(n){var s="";for(var i=0;i<n;i++)s+="★";return s}
 function stayCard(n){
   var x=HOTELS[n-1];
-  return {name:"คืนนี้พักที่ "+x.name,tag:"ที่พัก",tagc:"opt",p:[x.city+" · โรงแรมระดับ "+x.stars+" ดาว"],link:["#/"+x.id,"ดูข้อมูลที่พัก"]};
+  var o={name:"คืนนี้พักที่ "+x.name,tag:"ที่พัก",tagc:"opt",p:[x.city+" · "+x.stars+" ดาว · ห้องละ 2 ท่าน"].concat(x.stay),link:["#/prep","ข้อควรรู้เรื่องห้องพัก"]};
+  if(x.col)o.pics=[[x.col,x.name]];
+  return o;
 }
 var DAYS=[
 {n:1,dow:"ศุกร์",date:"18 ธ.ค. 2569",hero:null,title:"นัดพบกันที่สนามบิน · ออกเดินทางสู่หนานหนิง",toc:"นัดพบกัน 18:30 · GX8908 ออก 21:30",items:[
@@ -81,8 +83,8 @@ var DAYS=[
 ]}
 ];
 var TITLE="หนานหนิง · ฉงจั่ว 4 วัน 3 คืน";
-var ORDER=["home","trip","day1","day2","day3","day4","hotel1","hotel2","hotel3","prep","end","tl"];
-var NAMES={home:"สารบัญ",trip:"ข้อมูลทริป",day1:"18 ธ.ค.",day2:"19 ธ.ค.",day3:"20 ธ.ค.",day4:"21 ธ.ค.",hotel1:"ที่พักคืนที่ 1",hotel2:"ที่พักคืนที่ 2",hotel3:"ที่พักคืนที่ 3",prep:"เตรียมตัว",end:"ติดต่อทีมงาน",tl:"TL Login"};
+var ORDER=["home","trip","day1","day2","day3","day4","prep","end","tl"];
+var NAMES={home:"สารบัญ",trip:"ข้อมูลทริป",day1:"18 ธ.ค.",day2:"19 ธ.ค.",day3:"20 ธ.ค.",day4:"21 ธ.ค.",prep:"เตรียมตัว",end:"ติดต่อทีมงาน",tl:"TL Login"};
 function pn(id){
   var i=ORDER.indexOf(id),p=ORDER[i-1],n=ORDER[i+1]=="tl"?null:ORDER[i+1],h='<div class="wrap pn">';
   if(p)h+='<a class="btn ghost" href="#/'+p+'"><span><small>ก่อนหน้า</small>'+NAMES[p]+'</span></a>';
@@ -97,7 +99,7 @@ function dayPage(d){
 function nightsStrip(){
   var h='<div class="nights">';
   HOTELS.forEach(function(x,i){
-    h+='<a class="nt" href="#/'+x.id+'"><span class="nn"><small>คืนที่</small>'+x.night+'</span><span class="nb"><em>'+x.nightDate+' · '+x.city+'</em><b>'+x.name+'</b><i>'+stars(x.stars)+'</i></span><span class="ar">'+ICON.arr+'</span></a>';
+    h+='<a class="nt" href="#/day'+x.night+'"><span class="nn"><small>คืนที่</small>'+x.night+'</span><span class="nb"><em>'+x.nightDate+' · '+x.city+'</em><b>'+x.name+'</b><i>'+stars(x.stars)+'</i></span><span class="ar">'+ICON.arr+'</span></a>';
     if(i<HOTELS.length-1)h+='<div class="nmove">ย้ายที่พัก'+(HOTELS[i+1].city===x.city?'':' · เดินทางไป'+HOTELS[i+1].city)+'</div>';
   });
   return h+'</div>';
@@ -133,23 +135,15 @@ function trip(){
   h+='<div class="note">รายการทัวร์อาจเปลี่ยนแปลงได้ตามสภาพอากาศ การจราจร สายการบิน หรือสถานการณ์ โดยจะคำนึงถึงประโยชน์ของผู้เดินทางเป็นหลัก · รถนำเที่ยวให้บริการได้วันละ 10 ชั่วโมงตามกฎหมาย</div></div>';
   return h+pn("trip");
 }
-function hotelPage(x){
-  var h='<section class="hero'+(x.photo?'':' plain')+'">'+(x.photo?'<img src="'+I(x.photo)+'" alt="">':'')+'<div class="wrap"><div class="dn"><small>STAY · คืนที่</small>'+x.night+'</div><h1>'+x.name+'</h1><div class="dt">'+stars(x.stars)+' · '+x.city+' · คืนวันที่ '+x.nightDate+'</div></div></section>';
-  h+='<div class="wrap block"><div class="tnav">'+HOTELS.map(function(y){return '<a href="#/'+y.id+'"'+(y===x?' class="on"':'')+'>คืนที่ '+y.night+'<small>'+y.nightDate+'</small></a>'}).join("")+'</div>';
-  h+='<div class="cardl"><h3>ข้อมูลที่พัก</h3><ul>'+x.stay.map(function(t){return '<li>'+t+'</li>'}).join("")+'<li>โรงแรมระดับ '+x.stars+' ดาว ตามโปรแกรมระบุ</li><li>ห้องพักมาตรฐาน 2 ท่านต่อ 1 ห้อง</li></ul></div>';
-  h+='<div class="cardl"><h3>ควรรู้เกี่ยวกับห้องพัก</h3><ul><li>บริษัทขอห้อง Non-Smoking ทุกครั้ง แต่ที่จีนยังพบกลิ่นบุหรี่ได้ หากพบ แจ้งไกด์ท้องถิ่นเพื่อเปลี่ยนห้อง</li><li>มินิบาร์ราคาสูง ซื้อของจากข้างนอกมารับประทานในห้องได้</li><li>ระวังการใช้โทรศัพท์ในห้องและช่องทีวีแบบเสียเงิน จะต้องชำระเองตอนเช็กเอาต์</li><li>ไกด์ท้องถิ่นช่วยอธิบายการใช้ทีวี แอร์ เครื่องทำน้ำอุ่น และประสานงานเมื่อมีปัญหาได้</li></ul></div>';
-  if(x.col)h+='<div class="hcol"><img src="'+I(x.col)+'" alt="'+x.name+'" loading="lazy" decoding="async"></div>';
-  return h+'</div>'+pn(x.id);
-}
 function end(){
   return '<section class="end"><div class="wrap"><img class="grp" src="img/teaw_logo.png" alt="เที่ยวสนุก ทราเวลเซ็นเตอร์ Teawsanook Travel Center" style="width:min(70vw,300px)"><div class="kick" style="margin-top:20px">NANNING · 18 – 21 DEC 2026</div><h1>'+TITLE+'</h1>'
   +'<dl class="meta"><div><dt>วันเดินทาง</dt><dd>18 – 21 ธ.ค. 2569 · 4 วัน 3 คืน</dd></div><div><dt>สายการบิน</dt><dd>Guangxi Beibu Gulf Airlines · GX8908 / GX8907</dd></div><div><dt>ที่พัก</dt><dd>3 โรงแรม · คืนละหนึ่งแห่ง</dd></div><div><dt>ผู้ประสานงาน</dt><dd>โบ · <a href="tel:0816393791">081 639 3791</a></dd></div><div><dt>หัวหน้าทัวร์</dt><dd>ไมค์ · <a href="tel:0839048686">083 904 8686</a></dd></div></dl>'
   +'<div class="site">TEAWSANOOK.COM</div><a class="btn" style="margin-top:28px" href="#/home">กลับไปสารบัญ</a></div></section>';
 }
-var VIEWS={tl:function(){return '<div id="tl-root"></div>'},home:home,trip:trip,end:end,day1:function(){return dayPage(DAYS[0])},day2:function(){return dayPage(DAYS[1])},day3:function(){return dayPage(DAYS[2])},day4:function(){return dayPage(DAYS[3])},hotel1:function(){return hotelPage(HOTELS[0])},hotel2:function(){return hotelPage(HOTELS[1])},hotel3:function(){return hotelPage(HOTELS[2])},prep:prep};
+var VIEWS={tl:function(){return '<div id="tl-root"></div>'},home:home,trip:trip,end:end,day1:function(){return dayPage(DAYS[0])},day2:function(){return dayPage(DAYS[1])},day3:function(){return dayPage(DAYS[2])},day4:function(){return dayPage(DAYS[3])},prep:prep};
 var root=document.getElementById("app"),tabs=document.getElementById("tabs");
 ORDER.forEach(function(id){var s=document.createElement("div");s.className="page";s.id="pg-"+id;s.innerHTML=VIEWS[id]();root.appendChild(s)});
-var TAB=[["home",ICON.home,"สารบัญ"],["day1","<b>18</b>","18 ธ.ค."],["day2","<b>19</b>","19 ธ.ค."],["day3","<b>20</b>","20 ธ.ค."],["day4","<b>21</b>","21 ธ.ค."],["hotel1",ICON.bed,"ที่พัก"]];
+var TAB=[["home",ICON.home,"สารบัญ"],["day1","<b>18</b>","18 ธ.ค."],["day2","<b>19</b>","19 ธ.ค."],["day3","<b>20</b>","20 ธ.ค."],["day4","<b>21</b>","21 ธ.ค."],["prep",ICON.chk,"เตรียมตัว"]];
 tabs.innerHTML='<div class="tabs-in">'+TAB.map(function(t){return '<a href="#/'+t[0]+'" data-t="'+t[0]+'" aria-label="'+t[2]+'">'+t[1]+'<span>'+t[2]+'</span></a>'}).join("")+"</div>";
 var KEY="op26-071-chk";
 try{var saved=JSON.parse(localStorage.getItem(KEY)||"{}");Array.prototype.forEach.call(document.querySelectorAll(".cl input"),function(c){c.checked=!!saved[c.getAttribute("data-k")]})}catch(e){}
@@ -157,7 +151,7 @@ document.addEventListener("change",function(e){var c=e.target;if(c.matches&&c.ma
 function route(){
   var id=(location.hash||"").replace(/^#\/?/,"")||"home";
   if(ORDER.indexOf(id)<0)id="home";
-  var tabId=({hotel2:"hotel1",hotel3:"hotel1",prep:"home",trip:"home",end:"home",tl:"home"})[id]||id;
+  var tabId=({trip:"home",end:"home",tl:"home"})[id]||id;
   Array.prototype.forEach.call(document.querySelectorAll(".page"),function(p){p.classList.toggle("on",p.id==="pg-"+id)});
   Array.prototype.forEach.call(tabs.querySelectorAll("a"),function(a){a.classList.toggle("on",a.getAttribute("data-t")===tabId);if(a.classList.contains("on"))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   var tt=id=="home"?"หนานหนิง · ฉงจั่ว 4 วัน 3 คืน · 18-21 ธ.ค. 2569":NAMES[id]+" · หนานหนิง 18-21 ธ.ค.";

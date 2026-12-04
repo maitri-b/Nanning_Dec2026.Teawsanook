@@ -403,3 +403,4 @@ noscript{display:block;padding:40px 20px;text-align:center}
 .pnote small{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
 .pnote input,.pnote textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px 12px;font-family:var(--font);font-size:15px;color:var(--ink)}
 .pnote input{height:46px}
+.btn.pl-clear{display:flex;width:100%;max-width:100%;margin:16px 0 0;min-height:44px;height:auto;padding:10px 14px;white-space:normal;text-align:center;line-height:1.35;font-size:14.5px}

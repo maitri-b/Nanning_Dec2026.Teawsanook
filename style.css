@@ -376,3 +376,11 @@ noscript{display:block;padding:40px 20px;text-align:center}
 .hcol{margin-top:14px}
 .hcol img{width:100%;height:auto;display:block;border-radius:12px;background:#ddd9d0}
 .cardl .nights{margin-top:6px}
+.tlmodal{position:fixed;inset:0;z-index:200;background:rgba(13,13,15,.62);display:grid;place-items:center;padding:20px}
+.tlbox{width:100%;max-width:380px;background:#fff;border-radius:18px;padding:22px 20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.tlbox h3{font-weight:600;font-size:18px;margin-bottom:8px}
+.tlbox p{font-size:14.5px;line-height:1.6;color:#34332f;white-space:pre-line;margin:0 0 18px}
+.tlact{display:flex;gap:10px;justify-content:flex-end}
+.tlact .btn{flex:1}
+.btn.danger{background:var(--red-d)}
+.pl-clear{margin-top:16px;width:100%;color:var(--red-d);border-color:var(--red-d)}

@@ -254,7 +254,7 @@ function poolPanel(st){
   var pool=poolGet(st),rm=rmGet(),need={};
   TLD.rooms.forEach(function(x){need[x.type]=(need[x.type]||0)+1});
   var usedAny={};st.nights.forEach(function(n){var u=usedOn(n);for(var k in u)usedAny[k]=usedAny[k]||u[k][0]});
-  var h='<div class="tladd"><select class="pl-t" aria-label="ประเภทห้อง">'+TYPES.map(function(t){return '<option>'+t+'</option>'}).join("")+'</select><input class="pl-n" type="text" inputmode="text" placeholder="เช่น 1201 1203 หรือ 1201-1205" autocomplete="off"><button type="button" class="btn sm pl-add" data-s="'+st.id+'">เพิ่ม</button></div><div class="tlerr pl-err" role="alert"></div>';
+  var h='<div class="tladd"><select class="pl-t" aria-label="ประเภทห้อง">'+TYPES.map(function(t){return '<option>'+t+'</option>'}).join("")+'</select><input class="pl-n" type="text" inputmode="text" placeholder="เช่น 1201 1203 หรือ 1201-1205" autocomplete="off"><button type="button" class="btn sm pl-add" data-s="'+st.id+'">เพิ่ม</button></div><div class="tlerr pl-err" role="alert"></div><button type="button" class="btn ghost sm pl-clear" data-s="'+st.id+'">ล้างข้อมูลห้องของโรงแรมนี้ (Clear)</button>';
   TYPES.forEach(function(t){
     var arr=pool[t]||[],nd=need[t]||0;if(!arr.length&&!nd)return;
     var free=arr.filter(function(n){return !usedAny[n]}).length,cls=arr.length<nd?"low":"";
@@ -303,10 +303,29 @@ function tlRooms(){
   h+='<p class="tlsrc">ที่มา: การจัดห้องจากไฟล์รายชื่อส่งแลนด์ (ประเภทห้อง) · ข้อมูลพาสปอร์ตจากไฟล์ Namelist · เกณฑ์ตรวจ: หมดอายุหลังวันสุดท้ายของทริปอย่างน้อย 6 เดือน</p>';
   return h;
 }
-function tlToast(msg){
+function tlToast(msg,ok){
   var old=document.querySelector(".tltoast");if(old)old.remove();
-  var t=document.createElement("div");t.className="tltoast";t.setAttribute("role","alert");t.textContent="\u26A0\uFE0F "+msg;document.body.appendChild(t);
+  var t=document.createElement("div");t.className="tltoast";t.setAttribute("role","alert");t.textContent=(ok?"\u2705 ":"\u26A0\uFE0F ")+msg;document.body.appendChild(t);
   setTimeout(function(){t.classList.add("out")},3400);setTimeout(function(){t.remove()},3900);
+}
+function tlConfirm(title,msg,okLabel,onOk){
+  var old=document.querySelector(".tlmodal");if(old)old.remove();
+  var m=document.createElement("div");m.className="tlmodal";m.setAttribute("role","alertdialog");m.setAttribute("aria-modal","true");
+  m.innerHTML='<div class="tlbox"><h3>'+esc(title)+'</h3><p>'+esc(msg)+'</p><div class="tlact"><button type="button" class="btn ghost sm" data-a="no">ยกเลิก</button><button type="button" class="btn sm danger" data-a="ok">'+esc(okLabel)+'</button></div></div>';
+  document.body.appendChild(m);document.body.style.overflow="hidden";
+  function close(){m.remove();document.body.style.overflow=""}
+  m.addEventListener("click",function(e){var a=e.target.getAttribute&&e.target.getAttribute("data-a");if(a==="ok"){close();onOk()}else if(a==="no"||e.target===m)close()});
+  m.querySelector('[data-a="no"]').focus();
+}
+function tlClearStay(st){
+  var pool=poolGet(st),rm=rmGet(),cnt=poolCount(pool),slots=0;
+  TLD.rooms.forEach(function(x){st.nights.forEach(function(k){if((rm["r"+x.id]||{})["n"+k])slots++})});
+  if(!cnt&&!slots){tlToast("โรงแรมนี้ยังไม่มีข้อมูลห้องให้ล้าง");return}
+  tlConfirm("ยืนยันการล้างข้อมูลห้อง","ต้องการล้างข้อมูลห้องของ "+st.name+" จริงหรือไม่?\nรายการห้องจากโรงแรม "+cnt+" ห้อง และเลขห้องที่ระบุให้ผู้เดินทาง "+slots+" ช่อง จะถูกลบทั้งหมดและกู้คืนไม่ได้ (ข้อมูล Wifi/บริการของโรงแรมและโน้ตผู้เดินทางไม่ถูกลบ)","ล้างข้อมูล",function(){
+    poolSave(st,{});
+    var r2=rmGet();TLD.rooms.forEach(function(x){var v=r2["r"+x.id];if(v)st.nights.forEach(function(k){delete v["n"+k]})});rmSet(r2);
+    TLOPEN["p-"+st.id]=true;tlRedraw();tlToast("ล้างข้อมูลห้องของ "+st.name+" แล้ว",true);
+  });
 }
 function tlRedraw(){var y=window.scrollY;tlRender();window.scrollTo(0,y)}
 function tlAssign(rid,i,val){var rm=rmGet(),k="r"+rid;rm[k]=rm[k]||{};rm[k]["n"+i]=val;rmSet(rm)}
@@ -330,6 +349,7 @@ function tlRoomsBind(){
         if(!ex){pool[x.type]=(pool[x.type]||[]).concat([val]);poolSave(st,pool)}else tlToast("มีบันทึกห้อง "+val+" ("+ex+") แล้วใน List");
       }
       tlAssign(rid,i,val);
+      if(val&&i===st.nights[0]){st.nights.slice(1).forEach(function(k){var cur=(rmGet()["r"+rid]||{})["n"+k];if(!cur&&!(usedOn(k)[val]||[]).length)tlAssign(rid,k,val)})}
       tlRedraw();
     });
   });
@@ -346,6 +366,8 @@ function tlRoomsBind(){
     TLOPEN["p-"+st.id]=true;tlRedraw();
     if(dup.length)tlToast("มีบันทึกห้อง "+dup.join(", ")+" แล้วใน List (ข้ามเลขที่ซ้ำ เพิ่มใหม่ "+added+" ห้อง)");
   }});
+  Array.prototype.forEach.call(root.querySelectorAll(".pl-clear"),function(b){b.onclick=function(){
+    tlClearStay(TLD.trip.stays.filter(function(q){return q.id===b.getAttribute("data-s")})[0])}});
   Array.prototype.forEach.call(root.querySelectorAll(".pl-del"),function(b){b.onclick=function(){
     var st=TLD.trip.stays.filter(function(s){return s.id===b.getAttribute("data-s")})[0],pool=poolGet(st),t=b.getAttribute("data-t");
     pool[t]=(pool[t]||[]).filter(function(n){return n!==b.getAttribute("data-n")});poolSave(st,pool);TLOPEN["p-"+st.id]=true;tlRedraw()}});

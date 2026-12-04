@@ -223,6 +223,24 @@ function pbadge(p){
   var last=p.end||(p.back===10?TLD.trip.end10:TLD.trip.end7),need=plus6(last),ok=p.exp>=need;
   return '<span class="pb '+(ok?"ok":"bad")+'">'+(ok?"พาสปอร์ตผ่านเกณฑ์ 6 เดือน":"พาสปอร์ตเหลือไม่ถึง 6 เดือนหลังจบทริป")+'</span>';
 }
+var TLNK=JOB+"-tl-people";
+var IC_PP='<svg class="ic ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="พาสปอร์ตผ่านเกณฑ์"><title>พาสปอร์ตผ่านเกณฑ์</title><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/></svg>';
+var IC_PPX='<svg class="ic bad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="พาสปอร์ตไม่ผ่านเกณฑ์"><title>พาสปอร์ตเหลือไม่ถึง 6 เดือนหลังจบทริป</title><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9.5 8.5l5 5M14.5 8.5l-5 5"/><path d="M9 17h6"/></svg>';
+var IC_BD='<svg class="ic bd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><title>วันเกิดในเดือนที่เดินทาง</title><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M5 17c2 1.5 3.5 1.5 5 0s3-1.5 4 0 3 1.5 5 0"/><path d="M12 12V8"/><path d="M12 3c1.3 1.2 1.5 2.4 0 3.6-1.5-1.2-1.3-2.4 0-3.6z"/></svg>';
+var IC_NT='<svg class="ic nt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><title>มีโน้ต</title><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/><path d="M8 9h8M8 13h4"/></svg>';
+function pplGet(){return jget(TLNK)}
+function pplSave(id,k,v){var a=pplGet();a[id]=a[id]||{};a[id][k]=v;jset(TLNK,a)}
+function bdThisMonth(p){return p.dob.slice(5,7)===TLD.trip.start.slice(5,7)}
+function personHtml(p){
+  var last=p.end||(p.back===10?TLD.trip.end10:TLD.trip.end7),ok=p.exp>=plus6(last),n=pplGet()[p.id]||{},bd=bdThisMonth(p),open=TLOPEN["pp"+p.id];
+  var sum='<summary><span class="pname">'+esc(p.th)+(n.nick?' <span class="pnick">('+esc(n.nick)+')</span>':'')+(p.id===(TLD.trip.tlId||20)?' <span class="tltl">TL</span>':'')+'</span><span class="pic">'+(ok?IC_PP:IC_PPX)+(bd?IC_BD:'')+(n.note?IC_NT:'')+'</span></summary>';
+  var body='<div class="pn2">'+esc(p.title+" "+p.en+" "+p.sn)+' · อายุ '+ageAt(p.dob,TLD.trip.start)+' ปี · กลับ '+(p.retLabel||p.back+' ธ.ค.')+'</div>'
+   +'<dl class="pp"><div><dt>เลขพาสปอร์ต</dt><dd>'+esc(p.pp)+'</dd></div><div><dt>วันเกิด</dt><dd>'+thd(p.dob)+'</dd></div><div><dt>ออกให้เมื่อ</dt><dd>'+thd(p.issue)+'</dd></div><div><dt>หมดอายุ</dt><dd>'+thd(p.exp)+'</dd></div></dl>'+pbadge(p)
+   +(bd?' <span class="pb bdb">'+IC_BD+' วันเกิดเดือนนี้ ('+thd(p.dob).split(" ").slice(0,2).join(" ")+')</span>':'')
+   +'<div class="pnote"><label><small>ชื่อเล่น</small><input type="text" class="pi" data-p="'+p.id+'" data-k="nick" value="'+esc(n.nick||"")+'" maxlength="30" autocomplete="off"></label>'
+   +'<label><small>โน้ตส่วนตัว (เช่น แพ้อาหาร ยาประจำตัว ต้องการเตียงเดี่ยว)</small><textarea class="pi" data-p="'+p.id+'" data-k="note" rows="2" maxlength="400">'+esc(n.note||"")+'</textarea></label></div>';
+  return '<li><details class="tlperson" data-p="'+p.id+'"'+(open?' open':'')+'>'+sum+'<div class="pbody">'+body+'</div></details></li>';
+}
 function stayOf(night){var S=TLD.trip.stays;for(var i=0;i<S.length;i++)if(S[i].nights.indexOf(night)>=0)return S[i];return S[0]}
 function poolGet(st){var a=jget(TLPK);return a[st.id]||{}}
 function poolSave(st,pool){var a=jget(TLPK);a[st.id]=pool;jset(TLPK,a)}
@@ -295,9 +313,7 @@ function tlRooms(){
       return '<label><small>คืน '+esc(n)+(TLD.trip.stays.length>1?' · '+esc(st.name):'')+' · เลขห้อง</small>'+(has?roomSelect(x,i,st,val):'<input type="text" class="rn" data-r="'+x.id+'" data-n="'+i+'" value="'+esc(val)+'" maxlength="10" inputmode="text" autocomplete="off" placeholder="เช่น 1208">')+roomWarn(x,i,st,val)+'</label>'}).join("")+'</div>';
     if(TLD.trip.stays.some(function(q){return q.nights.length>1}))h+='<button type="button" class="tlsame" data-r="'+x.id+'">'+(TLD.trip.stays.length>1?'คืนถัดไปในโรงแรมเดียวกัน ใช้ห้องเดียวกับคืนแรก':'คืนถัดไปใช้ห้องเดียวกับคืนแรก')+'</button>';
     h+='<ul class="tlpp">';
-    x.members.forEach(function(id){var p=pById(id);
-      h+='<li><div class="pn1">'+esc(p.th)+(p.id===(TLD.trip.tlId||20)?' <span class="tltl">TL</span>':"")+'</div><div class="pn2">'+esc(p.title+" "+p.en+" "+p.sn)+' · อายุ '+ageAt(p.dob,TLD.trip.start)+' ปี · กลับ '+(p.retLabel||p.back+' ธ.ค.')+'</div>'
-       +'<dl class="pp"><div><dt>เลขพาสปอร์ต</dt><dd>'+esc(p.pp)+'</dd></div><div><dt>วันเกิด</dt><dd>'+thd(p.dob)+'</dd></div><div><dt>ออกให้เมื่อ</dt><dd>'+thd(p.issue)+'</dd></div><div><dt>หมดอายุ</dt><dd>'+thd(p.exp)+'</dd></div></dl>'+pbadge(p)+'</li>'});
+    x.members.forEach(function(id){h+=personHtml(pById(id))});
     h+='</ul></div>';
   });
   h+='<p class="tlsrc">ที่มา: การจัดห้องจากไฟล์รายชื่อส่งแลนด์ (ประเภทห้อง) · ข้อมูลพาสปอร์ตจากไฟล์ Namelist · เกณฑ์ตรวจ: หมดอายุหลังวันสุดท้ายของทริปอย่างน้อย 6 เดือน</p>';
@@ -332,6 +348,11 @@ function tlAssign(rid,i,val){var rm=rmGet(),k="r"+rid;rm[k]=rm[k]||{};rm[k]["n"+
 function tlRoomsBind(){
   var root=tlRoot();
   function upd(){var rm=rmGet(),f=0,t=0;TLD.rooms.forEach(function(x){TLD.trip.nights.forEach(function(n,i){t++;if(rm["r"+x.id]&&rm["r"+x.id]["n"+i])f++})});var e=document.getElementById("tl-prog");if(e)e.textContent="บันทึกเลขห้องแล้ว "+f+" / "+t+" ช่อง"}
+  Array.prototype.forEach.call(root.querySelectorAll("details.tlperson"),function(d){d.addEventListener("toggle",function(){TLOPEN["pp"+d.getAttribute("data-p")]=d.open})});
+  Array.prototype.forEach.call(root.querySelectorAll(".pi"),function(inp){
+    inp.addEventListener("input",function(){pplSave(inp.getAttribute("data-p"),inp.getAttribute("data-k"),inp.value.trim())});
+    inp.addEventListener("change",function(){var y=window.scrollY;tlRender();window.scrollTo(0,y)});
+  });
   Array.prototype.forEach.call(root.querySelectorAll("details.tlfold"),function(d){d.addEventListener("toggle",function(){TLOPEN[d.getAttribute("data-k")]=d.open})});
   Array.prototype.forEach.call(root.querySelectorAll("input.rn"),function(inp){
     inp.addEventListener("input",function(){tlAssign(inp.getAttribute("data-r"),inp.getAttribute("data-n"),inp.value.trim());upd()});

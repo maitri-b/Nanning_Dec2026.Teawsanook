@@ -384,3 +384,22 @@ noscript{display:block;padding:40px 20px;text-align:center}
 .tlact .btn{flex:1}
 .btn.danger{background:var(--red-d)}
 .pl-clear{margin-top:16px;width:100%;color:var(--red-d);border-color:var(--red-d)}
+
+.tlpp>li{padding:0}
+.tlperson>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:8px 0}
+.tlperson>summary::-webkit-details-marker{display:none}
+.tlperson>summary::after{content:"+";color:var(--red);font-size:20px;margin-left:2px;flex:none}
+.tlperson[open]>summary::after{content:"\2212"}
+.pname{font-weight:600;font-size:16px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.pnick{font-weight:400;color:var(--mute)}
+.pic{display:inline-flex;gap:6px;align-items:center;margin-left:auto;flex:none}
+.ic{width:20px;height:20px;flex:none}
+.ic.ok{color:#1d9a3a}.ic.bad{color:var(--red-d)}.ic.bd{color:#e83e8c}.ic.nt{color:var(--mute)}
+.pbody{padding:0 0 14px}
+.pb.bdb{background:#fde4f0;color:#b3246a;display:inline-flex;align-items:center;gap:4px}
+.pb.bdb .ic{width:14px;height:14px}
+.pnote{display:grid;gap:10px;margin-top:12px}
+.pnote label{display:block}
+.pnote small{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+.pnote input,.pnote textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px 12px;font-family:var(--font);font-size:15px;color:var(--ink)}
+.pnote input{height:46px}

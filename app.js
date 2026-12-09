@@ -30,7 +30,7 @@ function item(o){
 }
 /* ---- hotels: one per night ---- */
 var HOTELS=[
- {id:"hotel1",night:1,nightDate:"18 ธ.ค.",name:"Delphi Sky HOTEL Nanning",city:"หนานหนิง",stars:5,photo:null,
+ {id:"hotel1",night:1,nightDate:"18 ธ.ค.",name:"Park Moon Hotel (Fusui Chongzuo)",city:"อำเภอฟู่สุย เมืองฉงจั่ว",stars:4,photo:null,
   stay:["คืนวันที่ 18 ธ.ค. · เดินทางถึงที่พักหลังเที่ยงคืน (สนามบินหนานหนิงถึง 00:40 น. ของวันที่ 19 ธ.ค.)","รับประทานอาหารเช้าที่ห้องอาหารโรงแรมในวันที่ 19 ธ.ค."]},
  {id:"hotel2",night:2,nightDate:"19 ธ.ค.",name:"Argyle Grand Hotel Chong Zuo",city:"เมืองฉงจั่ว",stars:5,photo:null,col:"h2",
   stay:["คืนวันที่ 19 ธ.ค. · ย้ายจากหนานหนิงมาพักที่เมืองฉงจั่ว","รับประทานอาหารเช้าที่ห้องอาหารโรงแรมในวันที่ 20 ธ.ค."]},
